@@ -1,0 +1,2877 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PURPLE CINE — Servidor Privado</title>
+  <style>
+    :root {
+      --purple-intense: #8B35FF;
+      --purple-main: #7629D9;
+      --purple-dark: #32105E;
+      --purple-glow: rgba(139, 53, 255, 0.25);
+      --bg-black: #09090D;
+      --bg-dark: #15151D;
+      --bg-mid: #22222D;
+      --bg-hover: #2A2A38;
+      --text-soft: #F3F0FA;
+      --text-muted: #9E97B0;
+      --border-subtle: rgba(139, 53, 255, 0.18);
+      --danger: #E5484D;
+      --success: #30A46C;
+      --warning: #F5A623;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-black);
+      color: var(--text-soft);
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Scrollbar personalizada */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--bg-mid);
+      border-radius: 99px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--purple-main);
+    }
+
+    /* TELA DE ENTRADA */
+    #entry-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at 50% 20%, rgba(50, 16, 94, 0.55) 0%, var(--bg-black) 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    #entry-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .entry-card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(21, 21, 29, 0.88);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 36px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(118, 41, 217, 0.12);
+      text-align: center;
+      animation: fadeUp 0.45s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--purple-intense), var(--purple-dark));
+      box-shadow: 0 8px 24px var(--purple-glow);
+      margin-bottom: 16px;
+    }
+
+    .entry-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      background: linear-gradient(90deg, #FFFFFF, #C8A2FF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .entry-subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      line-height: 1.4;
+    }
+
+    .input-group {
+      text-align: left;
+      margin-bottom: 20px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .text-input {
+      width: 100%;
+      background: var(--bg-black);
+      border: 1px solid var(--bg-mid);
+      color: var(--text-soft);
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      font-size: 0.98rem;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .text-input:focus {
+      border-color: var(--purple-intense);
+      box-shadow: 0 0 0 3px rgba(139, 53, 255, 0.2);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--purple-intense), var(--purple-main));
+      color: #fff;
+      border: none;
+      padding: 14px 20px;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 6px 20px rgba(118, 41, 217, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 25px rgba(139, 53, 255, 0.5);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: var(--bg-mid);
+      color: var(--text-soft);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-danger {
+      background: rgba(229, 72, 77, 0.16);
+      color: #FF8589;
+      border: 1px solid rgba(229, 72, 77, 0.35);
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .privacy-note {
+      margin-top: 18px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* LAYOUT PRINCIPAL */
+    #app-container {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* BARRA LATERAL ESQUERDA */
+    .sidebar-left {
+      width: 260px;
+      background: var(--bg-dark);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      z-index: 30;
+      transition: transform 0.25s ease;
+    }
+
+    .server-header {
+      padding: 18px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(180deg, rgba(50, 16, 94, 0.35) 0%, transparent 100%);
+    }
+
+    .server-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .server-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--purple-intense), var(--purple-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .server-info h1 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #fff;
+    }
+
+    .server-info span {
+      font-size: 0.72rem;
+      color: #B996FF;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot-online {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      display: inline-block;
+    }
+
+    .nav-section {
+      padding: 16px 12px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .nav-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 0 8px;
+      margin-bottom: 8px;
+    }
+
+    .room-btn {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 6px;
+      transition: var(--transition);
+    }
+
+    .room-btn:hover {
+      background: var(--bg-mid);
+      color: var(--text-soft);
+    }
+
+    .room-btn.active {
+      background: rgba(139, 53, 255, 0.16);
+      border-color: rgba(139, 53, 255, 0.35);
+      color: #fff;
+    }
+
+    .room-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-pill {
+      background: var(--purple-main);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+    }
+
+    .badge-live {
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+    }
+
+    /* Mini painel de voz na sidebar quando conectado */
+    .voice-status-box {
+      margin: 0 12px 12px;
+      padding: 12px;
+      background: rgba(50, 16, 94, 0.32);
+      border: 1px solid rgba(139, 53, 255, 0.3);
+      border-radius: var(--radius-md);
+      display: none;
+    }
+
+    .voice-status-box.visible {
+      display: block;
+    }
+
+    .voice-status-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .voice-status-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #6EE7B7;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .voice-mini-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: var(--bg-mid);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--text-soft);
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--purple-intense);
+    }
+
+    .icon-btn.active-danger {
+      background: rgba(229, 72, 77, 0.22);
+      border-color: var(--danger);
+      color: #FF8589;
+    }
+
+    /* Rodapé do usuário na sidebar */
+    .user-footer {
+      padding: 12px;
+      background: rgba(9, 9, 13, 0.65);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .user-profile-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .user-meta {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple-main), var(--purple-dark));
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #fff;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .avatar.speaking {
+      box-shadow: 0 0 0 2px var(--bg-dark), 0 0 0 4px var(--success);
+    }
+
+    .user-name-wrap {
+      min-width: 0;
+    }
+
+    .user-name-wrap .name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-name-wrap .tag {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .user-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .author-credit {
+      text-align: center;
+      font-size: 0.68rem;
+      color: rgba(158, 151, 176, 0.65);
+      letter-spacing: 0.03em;
+      padding-top: 4px;
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    /* ÁREA CENTRAL */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-black);
+      min-width: 0;
+      position: relative;
+    }
+
+    .topbar {
+      height: 58px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(21, 21, 29, 0.75);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+    }
+
+    .room-title {
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* VIEWS DA ÁREA CENTRAL */
+    .view-panel {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .view-panel.active {
+      display: flex;
+    }
+
+    /* SALA DE TEXTO */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chat-welcome {
+      padding: 20px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(50, 16, 94, 0.35), rgba(21, 21, 29, 0.6));
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 8px;
+    }
+
+    .chat-welcome h3 {
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+      color: #fff;
+    }
+
+    .chat-welcome p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .msg-item {
+      display: flex;
+      gap: 12px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      transition: background 0.15s ease;
+    }
+
+    .msg-item:hover {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .msg-item.own {
+      background: rgba(118, 41, 217, 0.08);
+    }
+
+    .msg-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .msg-header {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .msg-author {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #D6BCFA;
+    }
+
+    .msg-item.own .msg-author {
+      color: #A78BFA;
+    }
+
+    .msg-time {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .msg-text {
+      font-size: 0.93rem;
+      line-height: 1.45;
+      color: var(--text-soft);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .new-msg-pill {
+      position: absolute;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--purple-intense);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+      display: none;
+      z-index: 10;
+    }
+
+    .new-msg-pill.visible {
+      display: block;
+    }
+
+    .chat-input-area {
+      padding: 14px 18px;
+      background: var(--bg-dark);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .chat-textarea {
+      flex: 1;
+      background: var(--bg-black);
+      border: 1px solid var(--bg-mid);
+      color: var(--text-soft);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      font-size: 0.94rem;
+      resize: none;
+      max-height: 120px;
+      min-height: 44px;
+      outline: none;
+      line-height: 1.4;
+    }
+
+    .chat-textarea:focus {
+      border-color: var(--purple-intense);
+    }
+
+    .btn-send {
+      background: var(--purple-intense);
+      color: #fff;
+      border: none;
+      height: 44px;
+      padding: 0 18px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-send:hover {
+      background: var(--purple-main);
+    }
+
+    /* SALA DE CALL E TRANSMISSÃO */
+    .call-workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 18px;
+      gap: 18px;
+    }
+
+    /* Palco da transmissão de tela */
+    .screen-stage {
+      background: #060609;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      min-height: 260px;
+    }
+
+    .screen-stage.has-stream {
+      min-height: 360px;
+      max-height: 68vh;
+    }
+
+    .screen-header {
+      padding: 10px 16px;
+      background: rgba(21, 21, 29, 0.92);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .stream-identity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .stream-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .select-mini {
+      background: var(--bg-mid);
+      color: var(--text-soft);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 5px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .select-mini:focus {
+      border-color: var(--purple-intense);
+    }
+
+    .video-wrapper {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #040406;
+      min-height: 240px;
+    }
+
+    #screen-video {
+      width: 100%;
+      height: 100%;
+      max-height: 60vh;
+      object-fit: contain;
+      display: none;
+    }
+
+    #screen-video.active {
+      display: block;
+    }
+
+    .screen-placeholder {
+      text-align: center;
+      padding: 36px 20px;
+      max-width: 440px;
+    }
+
+    .screen-placeholder h3 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+      color: var(--text-soft);
+    }
+
+    .screen-placeholder p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Overlay discreto de estatísticas WebRTC */
+    .stats-overlay {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(9, 9, 13, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 0.74rem;
+      color: var(--text-soft);
+      display: none;
+      z-index: 5;
+      min-width: 185px;
+    }
+
+    .stats-overlay.visible {
+      display: block;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+
+    .stat-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .stat-label {
+      color: var(--text-muted);
+    }
+
+    .stat-val {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Controle de áudio da transmissão */
+    .stream-audio-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-mid);
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+    }
+
+    /* Grade de participantes da call */
+    .participants-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .participant-card {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: var(--transition);
+    }
+
+    .participant-card.speaking {
+      border-color: var(--success);
+      box-shadow: 0 0 18px rgba(48, 164, 108, 0.15);
+    }
+
+    .participant-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .participant-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .participant-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .participant-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .volume-control-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-black);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+    }
+
+    .volume-slider {
+      flex: 1;
+      accent-color: var(--purple-intense);
+      cursor: pointer;
+      height: 5px;
+    }
+
+    .volume-pct {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      width: 36px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Barra inferior de controles da chamada */
+    .call-dock {
+      padding: 14px 18px;
+      background: var(--bg-dark);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    /* PAINEL DIREITO DE USUÁRIOS ONLINE */
+    .sidebar-right {
+      width: 240px;
+      background: var(--bg-dark);
+      border-left: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: transform 0.25s ease;
+    }
+
+    .users-header {
+      padding: 18px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .users-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .online-user-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .online-user-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .online-user-name {
+      font-size: 0.86rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-badges {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .mini-tag {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: rgba(139, 53, 255, 0.22);
+      color: #D6BCFA;
+    }
+
+    .mini-tag.live {
+      background: rgba(229, 72, 77, 0.25);
+      color: #FF8589;
+    }
+
+    /* MODAL DE CONFIGURAÇÕES */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 90;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .modal-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .tech-notice {
+      background: rgba(139, 53, 255, 0.1);
+      border: 1px solid rgba(139, 53, 255, 0.25);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-top: 14px;
+    }
+
+    /* TOAST DE NOTIFICAÇÕES */
+    #toast-container {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--bg-mid);
+      border-left: 4px solid var(--purple-intense);
+      color: var(--text-soft);
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      animation: fadeUp 0.25s ease;
+      max-width: 320px;
+    }
+
+    .toast.error {
+      border-left-color: var(--danger);
+    }
+
+    .toast.success {
+      border-left-color: var(--success);
+    }
+
+    /* RESPONSIVIDADE MOBILE */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 25;
+    }
+
+    .drawer-backdrop.visible {
+      display: block;
+    }
+
+    @media (max-width: 960px) {
+      .sidebar-right {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 35;
+        transform: translateX(100%);
+      }
+      .sidebar-right.open {
+        transform: translateX(0);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .sidebar-left {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar-left.open {
+        transform: translateX(0);
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TELA INICIAL DE ENTRADA -->
+  <section id="entry-screen">
+    <div class="entry-card">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+      </div>
+      <h1 class="entry-title">PURPLE CINE</h1>
+      <p class="entry-subtitle">Sala privada entre amigos para texto, voz P2P e transmissão de tela em tempo real.</p>
+
+      <form id="entry-form">
+        <div class="input-group">
+          <label for="username-input">Seu nome de exibição</label>
+          <input type="text" id="username-input" class="text-input" placeholder="Ex: Adriano" maxlength="24" required autocomplete="off" />
+        </div>
+        <button type="submit" class="btn-primary" id="btn-enter-server">ENTRAR NO SERVIDOR</button>
+      </form>
+
+      <p class="privacy-note">
+        Seu nome fica salvo apenas neste navegador com um identificador técnico único. Este servidor privado não utiliza contas ou autenticação por senha.
+      </p>
+    </div>
+  </section>
+
+  <!-- NOTIFICAÇÕES -->
+  <div id="toast-container"></div>
+
+  <!-- BACKDROP PARA MENUS MOBILE -->
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+
+  <!-- INTERFACE PRINCIPAL -->
+  <div id="app-container">
+    <!-- BARRA LATERAL ESQUERDA -->
+    <aside class="sidebar-left" id="sidebar-left">
+      <div class="server-header">
+        <div class="server-brand">
+          <div class="server-badge">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+          </div>
+          <div class="server-info">
+            <h1>PURPLE CINE</h1>
+            <span><i class="dot-online"></i> <b id="online-count-label">0</b> conectados</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-section">
+        <div class="nav-label">Salas do Servidor</div>
+
+        <button class="room-btn active" id="nav-text-room" type="button">
+          <span class="room-btn-left">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+            Chat Geral
+          </span>
+          <span class="badge-pill" id="unread-badge" style="display:none;">0</span>
+        </button>
+
+        <button class="room-btn" id="nav-call-room" type="button">
+          <span class="room-btn-left">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" y1="19" x2="12" y2="23"></line>
+            </svg>
+            Sala de Call &amp; Tela
+          </span>
+          <span class="badge-live" id="sidebar-live-badge" style="display:none;">AO VIVO</span>
+        </button>
+      </nav>
+
+      <!-- MINI CONTROLE DE VOZ -->
+      <div class="voice-status-box" id="voice-status-box">
+        <div class="voice-status-header">
+          <span class="voice-status-title">
+            <i class="dot-online"></i> Voz Conectada
+          </span>
+          <div class="voice-mini-actions">
+            <button class="icon-btn" id="mini-mute-btn" title="Mutar/Desmutar Microfone" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              </svg>
+            </button>
+            <button class="icon-btn active-danger" id="mini-leave-call-btn" title="Sair da Call" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"></path>
+                <line x1="23" y1="1" x2="1" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div style="font-size:0.74rem; color:var(--text-muted);" id="p2p-peers-summary">Aguardando amigos...</div>
+      </div>
+
+      <!-- RODAPÉ DO USUÁRIO -->
+      <div class="user-footer">
+        <div class="user-profile-row">
+          <div class="user-meta">
+            <div class="avatar" id="my-avatar">?</div>
+            <div class="user-name-wrap">
+              <div class="name" id="my-display-name">Usuário</div>
+              <div class="tag" id="my-short-id">#0000</div>
+            </div>
+          </div>
+          <div class="user-actions">
+            <button class="icon-btn" id="btn-open-settings" title="Configurações" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+            </button>
+            <button class="icon-btn" id="btn-logout-server" title="Sair do Servidor" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="author-credit">By: @Adriano.sz17</div>
+      </div>
+    </aside>
+
+    <!-- ÁREA CENTRAL -->
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu-btn" id="btn-toggle-left" type="button" title="Menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div class="room-title" id="current-room-title">
+            <span># Chat Geral</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button class="icon-btn" id="btn-toggle-stats" title="Painel de Qualidade WebRTC" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+          </button>
+          <button class="icon-btn" id="btn-toggle-right" title="Lista de Usuários" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- PAINEL 1: SALA DE TEXTO -->
+      <section class="view-panel active" id="view-text">
+        <div class="chat-messages" id="chat-messages">
+          <div class="chat-welcome">
+            <h3>Bem-vindo ao Chat do PURPLE CINE</h3>
+            <p>As mensagens são sincronizadas entre todos os amigos conectados neste servidor.</p>
+          </div>
+        </div>
+
+        <button class="new-msg-pill" id="new-msg-pill" type="button">Novas mensagens ↓</button>
+
+        <form class="chat-input-area" id="chat-form">
+          <textarea id="chat-input" class="chat-textarea" placeholder="Envie uma mensagem para o servidor... (Enter para enviar, Shift+Enter para quebrar linha)" rows="1" maxlength="600"></textarea>
+          <button type="submit" class="btn-send">Enviar</button>
+        </form>
+      </section>
+
+      <!-- PAINEL 2: SALA DE CALL E TRANSMISSÃO DE TELA -->
+      <section class="view-panel" id="view-call">
+        <div class="call-workspace">
+          <!-- PALCO DE TRANSMISSÃO DE TELA -->
+          <div class="screen-stage" id="screen-stage">
+            <div class="screen-header">
+              <div class="stream-identity">
+                <span class="badge-live" id="stage-live-badge" style="display:none;">TRANSMISSÃO</span>
+                <span id="sharer-label">Nenhuma tela sendo transmitida no momento</span>
+              </div>
+
+              <!-- CONTROLES INDIVIDUAIS DO ESPECTADOR -->
+              <div class="stream-controls-bar" id="viewer-quality-controls" style="display:none;">
+                <select id="pref-resolution" class="select-mini" title="Resolução desejada">
+                  <option value="1080p">1080p</option>
+                  <option value="720p">720p</option>
+                </select>
+                <select id="pref-fps" class="select-mini" title="Taxa de quadros desejada">
+                  <option value="60">60 FPS</option>
+                  <option value="30">30 FPS</option>
+                </select>
+                <select id="pref-bitrate" class="select-mini" title="Bitrate máximo desejado">
+                  <option value="10000000">10 Mbps</option>
+                  <option value="7000000">7 Mbps</option>
+                  <option value="5000000" selected>5 Mbps</option>
+                  <option value="3000000">3 Mbps</option>
+                  <option value="1000000">1 Mbps</option>
+                </select>
+
+                <div class="stream-audio-box" title="Volume do áudio da transmissão">
+                  <span>🔊</span>
+                  <input type="range" id="screen-volume-slider" class="volume-slider" style="width:70px;" min="0" max="100" value="100" />
+                  <span id="screen-volume-pct" style="font-weight:700; min-width:32px;">100%</span>
+                </div>
+
+                <button class="icon-btn" id="btn-fullscreen" title="Tela Cheia" type="button">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="video-wrapper">
+              <!-- PAINEL DE TELEMETRIA WEBRTC -->
+              <div class="stats-overlay" id="stats-overlay">
+                <div class="stat-row"><span class="stat-label">Estado P2P:</span><span class="stat-val" id="stat-state">Inativo</span></div>
+                <div class="stat-row"><span class="stat-label">Latência (RTT):</span><span class="stat-val" id="stat-rtt">--</span></div>
+                <div class="stat-row"><span class="stat-label">FPS Recebido:</span><span class="stat-val" id="stat-fps">--</span></div>
+                <div class="stat-row"><span class="stat-label">Bitrate:</span><span class="stat-val" id="stat-bitrate">--</span></div>
+                <div class="stat-row"><span class="stat-label">Perda Pacotes:</span><span class="stat-val" id="stat-loss">--</span></div>
+                <div class="stat-row"><span class="stat-label">Qualidade:</span><span class="stat-val" id="stat-quality">--</span></div>
+              </div>
+
+              <video id="screen-video" autoplay playsinline></video>
+
+              <div class="screen-placeholder" id="screen-placeholder">
+                <h3>Palco de Transmissão PURPLE CINE</h3>
+                <p>Entre na chamada de voz e clique em <strong>Transmitir Tela</strong> para compartilhar uma janela, guia com áudio ou tela inteira em tempo real P2P com seus amigos.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- PARTICIPANTES NA CALL E CONTROLES DE VOLUME INDIVIDUAL -->
+          <div>
+            <div class="nav-label" style="margin-bottom:10px;">Participantes na Chamada (<span id="call-count-label">0</span>/8)</div>
+            <div class="participants-grid" id="participants-grid"></div>
+          </div>
+        </div>
+
+        <!-- BARRA DE AÇÕES DA CHAMADA -->
+        <div class="call-dock">
+          <button class="btn-primary" id="btn-join-call" style="width:auto;" type="button">Entrar na Call</button>
+          <button class="btn-secondary" id="btn-toggle-mic" style="display:none;" type="button">Microfone Ativo</button>
+          <button class="btn-secondary" id="btn-share-screen" style="display:none;" type="button">Transmitir Tela</button>
+          <button class="btn-danger" id="btn-stop-screen" style="display:none;" type="button">Encerrar Transmissão</button>
+          <button class="btn-danger" id="btn-leave-call" style="display:none;" type="button">Sair da Call</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- PAINEL DIREITO: USUÁRIOS CONECTADOS -->
+    <aside class="sidebar-right" id="sidebar-right">
+      <div class="users-header">
+        <span>Online no Servidor</span>
+        <span id="right-online-badge">0</span>
+      </div>
+      <div class="users-list" id="online-users-list"></div>
+    </aside>
+  </div>
+
+  <!-- MODAL DE CONFIGURAÇÕES -->
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Configurações do Usuário</h2>
+        <button class="icon-btn" id="btn-close-settings" type="button">✕</button>
+      </div>
+
+      <form id="settings-form">
+        <div class="input-group">
+          <label for="settings-username">Alterar Nome de Exibição</label>
+          <input type="text" id="settings-username" class="text-input" maxlength="24" required />
+        </div>
+
+        <div class="input-group">
+          <label>Identificador Técnico do Navegador</label>
+          <input type="text" id="settings-userid" class="text-input" readonly style="opacity:0.7; font-size:0.82rem;" />
+        </div>
+
+        <button type="submit" class="btn-primary">Salvar Alterações</button>
+      </form>
+
+      <div class="tech-notice">
+        <strong>Notas Técnicas de Conexão &amp; Privacidade:</strong><br/>
+        • Áudio e transmissão de tela trafegam diretamente ponto-a-ponto (WebRTC P2P) utilizando servidores STUN públicos.<br/>
+        • Sem servidor TURN dedicado, redes corporativas ou NAT simétrico restrito podem bloquear conexões diretas entre alguns participantes.<br/>
+        • A resolução e FPS entregues na transmissão dependem da fonte capturada pelo transmissor e da banda disponível.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =========================================================================
+         1. VERIFICAÇÃO DE COMPATIBILIDADE & ESTADO GLOBAL
+         ========================================================================= */
+      if (!window.RTCPeerConnection || !navigator.mediaDevices) {
+        alert("Seu navegador não suporta WebRTC ou APIs de mídia necessárias para o PURPLE CINE.");
+      }
+
+      const STORAGE_KEYS = {
+        USER_ID: "purple_cine_uid",
+        USERNAME: "purple_cine_username",
+        VOLUMES: "purple_cine_volumes",
+        STREAM_PREFS: "purple_cine_stream_prefs"
+      };
+
+      const RTC_CONFIG = {
+        iceServers: [
+          { urls: "stun:stun.l.google.com:19302" },
+          { urls: "stun:stun1.l.google.com:19302" },
+          { urls: "stun:stun2.l.google.com:19302" }
+        ],
+        iceCandidatePoolSize: 6
+      };
+
+      function generateUUID() {
+        if (crypto && crypto.randomUUID) return crypto.randomUUID();
+        return "pc-" + Date.now().toString(36) + "-" + Math.random().toString(36).substring(2, 10);
+      }
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {
+          console.warn("Falha ao persistir no localStorage:", e);
+        }
+      }
+
+      const state = {
+        entered: false,
+        userId: localStorage.getItem(STORAGE_KEYS.USER_ID) || generateUUID(),
+        username: localStorage.getItem(STORAGE_KEYS.USERNAME) || "",
+        activeView: "text",
+        users: [],
+        messages: [],
+        lastMessageId: null,
+        unreadCount: 0,
+
+        // Estado da Call e Mídia
+        inCall: false,
+        isMuted: false,
+        isSpeaking: false,
+        isSharingScreen: false,
+        localMicStream: null,
+        localScreenStream: null,
+
+        // Preferências individuais
+        volumes: loadJSON(STORAGE_KEYS.VOLUMES, { screen: 100 }),
+        streamPrefs: loadJSON(STORAGE_KEYS.STREAM_PREFS, {
+          resolution: "1080p",
+          fps: "60",
+          bitrate: "5000000"
+        }),
+
+        // WebRTC Mesh: Map<peerId, PeerEntry>
+        peers: new Map(),
+        audioCtx: null,
+        localAnalyserInterval: null,
+        timers: {
+          presence: null,
+          chat: null,
+          signaling: null,
+          stats: null,
+          latencyGuard: null
+        },
+        prevStats: {
+          bytesReceived: 0,
+          timestamp: 0
+        }
+      };
+
+      localStorage.setItem(STORAGE_KEYS.USER_ID, state.userId);
+
+      /* =========================================================================
+         2. REFERÊNCIAS DO DOM & UTILITÁRIOS VISUAIS
+         ========================================================================= */
+      const dom = {
+        entryScreen: document.getElementById("entry-screen"),
+        entryForm: document.getElementById("entry-form"),
+        usernameInput: document.getElementById("username-input"),
+        toastContainer: document.getElementById("toast-container"),
+        drawerBackdrop: document.getElementById("drawer-backdrop"),
+        sidebarLeft: document.getElementById("sidebar-left"),
+        sidebarRight: document.getElementById("sidebar-right"),
+
+        onlineCountLabel: document.getElementById("online-count-label"),
+        rightOnlineBadge: document.getElementById("right-online-badge"),
+        onlineUsersList: document.getElementById("online-users-list"),
+
+        navTextRoom: document.getElementById("nav-text-room"),
+        navCallRoom: document.getElementById("nav-call-room"),
+        unreadBadge: document.getElementById("unread-badge"),
+        sidebarLiveBadge: document.getElementById("sidebar-live-badge"),
+        currentRoomTitle: document.getElementById("current-room-title"),
+
+        viewText: document.getElementById("view-text"),
+        viewCall: document.getElementById("view-call"),
+
+        chatMessages: document.getElementById("chat-messages"),
+        chatForm: document.getElementById("chat-form"),
+        chatInput: document.getElementById("chat-input"),
+        newMsgPill: document.getElementById("new-msg-pill"),
+
+        myAvatar: document.getElementById("my-avatar"),
+        myDisplayName: document.getElementById("my-display-name"),
+        myShortId: document.getElementById("my-short-id"),
+
+        voiceStatusBox: document.getElementById("voice-status-box"),
+        p2pPeersSummary: document.getElementById("p2p-peers-summary"),
+        miniMuteBtn: document.getElementById("mini-mute-btn"),
+        miniLeaveCallBtn: document.getElementById("mini-leave-call-btn"),
+
+        btnJoinCall: document.getElementById("btn-join-call"),
+        btnToggleMic: document.getElementById("btn-toggle-mic"),
+        btnShareScreen: document.getElementById("btn-share-screen"),
+        btnStopScreen: document.getElementById("btn-stop-screen"),
+        btnLeaveCall: document.getElementById("btn-leave-call"),
+
+        screenStage: document.getElementById("screen-stage"),
+        stageLiveBadge: document.getElementById("stage-live-badge"),
+        sharerLabel: document.getElementById("sharer-label"),
+        viewerQualityControls: document.getElementById("viewer-quality-controls"),
+        prefResolution: document.getElementById("pref-resolution"),
+        prefFps: document.getElementById("pref-fps"),
+        prefBitrate: document.getElementById("pref-bitrate"),
+        screenVolumeSlider: document.getElementById("screen-volume-slider"),
+        screenVolumePct: document.getElementById("screen-volume-pct"),
+        btnFullscreen: document.getElementById("btn-fullscreen"),
+        screenVideo: document.getElementById("screen-video"),
+        screenPlaceholder: document.getElementById("screen-placeholder"),
+
+        participantsGrid: document.getElementById("participants-grid"),
+        callCountLabel: document.getElementById("call-count-label"),
+
+        statsOverlay: document.getElementById("stats-overlay"),
+        btnToggleStats: document.getElementById("btn-toggle-stats"),
+        statState: document.getElementById("stat-state"),
+        statRtt: document.getElementById("stat-rtt"),
+        statFps: document.getElementById("stat-fps"),
+        statBitrate: document.getElementById("stat-bitrate"),
+        statLoss: document.getElementById("stat-loss"),
+        statQuality: document.getElementById("stat-quality"),
+
+        settingsModal: document.getElementById("settings-modal"),
+        settingsForm: document.getElementById("settings-form"),
+        settingsUsername: document.getElementById("settings-username"),
+        settingsUserid: document.getElementById("settings-userid")
+      };
+
+      function showToast(message, type = "info") {
+        const el = document.createElement("div");
+        el.className = `toast ${type}`;
+        el.textContent = message;
+        dom.toastContainer.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          setTimeout(() => el.remove(), 300);
+        }, 3800);
+      }
+
+      function getInitials(name) {
+        return (name || "?").trim().slice(0, 2).toUpperCase();
+      }
+
+      function formatTime(ts) {
+        const d = new Date(ts);
+        return d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      }
+
+      function ensureAudioContext() {
+        if (!state.audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            state.audioCtx = new AudioContextClass();
+          }
+        }
+        if (state.audioCtx && state.audioCtx.state === "suspended") {
+          state.audioCtx.resume().catch(() => {});
+        }
+        return state.audioCtx;
+      }
+
+      /* =========================================================================
+         3. ENTRADA NO SERVIDOR E PERSISTÊNCIA DE USUÁRIO
+         ========================================================================= */
+      if (state.username) {
+        dom.usernameInput.value = state.username;
+      }
+
+      dom.prefResolution.value = state.streamPrefs.resolution;
+      dom.prefFps.value = state.streamPrefs.fps;
+      dom.prefBitrate.value = state.streamPrefs.bitrate;
+      const savedScreenVol = state.volumes.screen ?? 100;
+      dom.screenVolumeSlider.value = savedScreenVol;
+      dom.screenVolumePct.textContent = `${savedScreenVol}%`;
+
+      function updateLocalProfileUI() {
+        dom.myDisplayName.textContent = state.username;
+        dom.myAvatar.textContent = getInitials(state.username);
+        dom.myShortId.textContent = `#${state.userId.slice(-4).toUpperCase()}`;
+        dom.settingsUsername.value = state.username;
+        dom.settingsUserid.value = state.userId;
+      }
+
+      async function enterServer(name) {
+        const clean = name.replace(/[<>/"'&]/g, "").trim().slice(0, 24);
+        if (!clean) {
+          showToast("Digite um nome válido para entrar.", "error");
+          return;
+        }
+        state.username = clean;
+        localStorage.setItem(STORAGE_KEYS.USERNAME, clean);
+        updateLocalProfileUI();
+
+        dom.entryScreen.classList.add("hidden");
+        state.entered = true;
+
+        await sendPresence("heartbeat");
+        await fetchChat();
+
+        startBackgroundLoops();
+        showToast(`Conectado ao PURPLE CINE como ${clean}`, "success");
+      }
+
+      dom.entryForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        enterServer(dom.usernameInput.value);
+      });
+
+      function leaveServerCompletely() {
+        if (state.inCall) {
+          leaveCall();
+        }
+        stopBackgroundLoops();
+        navigator.sendBeacon?.("/api/presence", JSON.stringify({
+          action: "leave",
+          userId: state.userId
+        }));
+        state.entered = false;
+        dom.entryScreen.classList.remove("hidden");
+      }
+
+      document.getElementById("btn-logout-server").addEventListener("click", leaveServerCompletely);
+
+      window.addEventListener("beforeunload", () => {
+        if (state.entered) {
+          navigator.sendBeacon?.("/api/presence", JSON.stringify({
+            action: "leave",
+            userId: state.userId
+          }));
+        }
+      });
+
+      /* =========================================================================
+         4. NAVEGAÇÃO & RESPONSIVIDADE MOBILE
+         ========================================================================= */
+      function switchRoom(room) {
+        state.activeView = room;
+        dom.navTextRoom.classList.toggle("active", room === "text");
+        dom.navCallRoom.classList.toggle("active", room === "call");
+        dom.viewText.classList.toggle("active", room === "text");
+        dom.viewCall.classList.toggle("active", room === "call");
+
+        if (room === "text") {
+          dom.currentRoomTitle.innerHTML = "<span># Chat Geral</span>";
+          state.unreadCount = 0;
+          dom.unreadBadge.style.display = "none";
+          scrollToBottomChat(true);
+        } else {
+          dom.currentRoomTitle.innerHTML = "<span>🔊 Sala de Call &amp; Transmissão</span>";
+        }
+        closeDrawers();
+      }
+
+      dom.navTextRoom.addEventListener("click", () => switchRoom("text"));
+      dom.navCallRoom.addEventListener("click", () => switchRoom("call"));
+
+      function closeDrawers() {
+        dom.sidebarLeft.classList.remove("open");
+        dom.sidebarRight.classList.remove("open");
+        dom.drawerBackdrop.classList.remove("visible");
+      }
+
+      document.getElementById("btn-toggle-left").addEventListener("click", () => {
+        dom.sidebarLeft.classList.toggle("open");
+        dom.drawerBackdrop.classList.toggle("visible", dom.sidebarLeft.classList.contains("open"));
+      });
+
+      document.getElementById("btn-toggle-right").addEventListener("click", () => {
+        dom.sidebarRight.classList.toggle("open");
+        dom.drawerBackdrop.classList.toggle("visible", dom.sidebarRight.classList.contains("open"));
+      });
+
+      dom.drawerBackdrop.addEventListener("click", closeDrawers);
+
+      // Modal de Configurações
+      document.getElementById("btn-open-settings").addEventListener("click", () => {
+        dom.settingsUsername.value = state.username;
+        dom.settingsModal.classList.add("open");
+      });
+
+      document.getElementById("btn-close-settings").addEventListener("click", () => {
+        dom.settingsModal.classList.remove("open");
+      });
+
+      dom.settingsForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const newName = dom.settingsUsername.value.replace(/[<>/"'&]/g, "").trim().slice(0, 24);
+        if (!newName) return;
+        state.username = newName;
+        localStorage.setItem(STORAGE_KEYS.USERNAME, newName);
+        updateLocalProfileUI();
+        dom.settingsModal.classList.remove("open");
+        await sendPresence("heartbeat");
+        showToast("Nome atualizado com sucesso.", "success");
+      });
+
+      dom.btnToggleStats.addEventListener("click", () => {
+        dom.statsOverlay.classList.toggle("visible");
+      });
+
+      /* =========================================================================
+         5. SINCRONIZAÇÃO DE PRESENÇA E LISTA DE USUÁRIOS ONLINE
+         ========================================================================= */
+      async function sendPresence(action = "heartbeat") {
+        if (!state.entered) return;
+        try {
+          const res = await fetch("/api/presence", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action,
+              userId: state.userId,
+              username: state.username,
+              inCall: state.inCall,
+              isMuted: state.isMuted,
+              isSpeaking: state.isSpeaking,
+              isSharingScreen: state.isSharingScreen
+            })
+          });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (Array.isArray(data.users)) {
+            handleUsersUpdate(data.users);
+          }
+        } catch (err) {
+          console.warn("Falha na atualização de presença:", err);
+        }
+      }
+
+      function handleUsersUpdate(users) {
+        state.users = users;
+        dom.onlineCountLabel.textContent = users.length;
+        dom.rightOnlineBadge.textContent = users.length;
+
+        renderOnlineUsersSidebar(users);
+        renderCallParticipants(users);
+        syncMeshPeers(users);
+        updateScreenStageHeader(users);
+      }
+
+      function renderOnlineUsersSidebar(users) {
+        dom.onlineUsersList.innerHTML = "";
+        for (const u of users) {
+          const item = document.createElement("div");
+          item.className = "online-user-item";
+
+          const left = document.createElement("div");
+          left.className = "online-user-left";
+
+          const av = document.createElement("div");
+          av.className = "avatar" + (u.isSpeaking ? " speaking" : "");
+          av.style.width = "28px";
+          av.style.height = "28px";
+          av.style.fontSize = "0.75rem";
+          av.textContent = getInitials(u.username);
+
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "online-user-name";
+          nameSpan.textContent = u.userId === state.userId ? `${u.username} (Você)` : u.username;
+
+          left.appendChild(av);
+          left.appendChild(nameSpan);
+
+          const badges = document.createElement("div");
+          badges.className = "user-badges";
+
+          if (u.isSharingScreen) {
+            const live = document.createElement("span");
+            live.className = "mini-tag live";
+            live.textContent = "TELA";
+            badges.appendChild(live);
+          } else if (u.inCall) {
+            const callTag = document.createElement("span");
+            callTag.className = "mini-tag";
+            callTag.textContent = u.isMuted ? "MUTADO" : "CALL";
+            badges.appendChild(callTag);
+          }
+
+          item.appendChild(left);
+          item.appendChild(badges);
+          dom.onlineUsersList.appendChild(item);
+        }
+      }
+
+      /* =========================================================================
+         6. SALA DE TEXTO EM TEMPO REAL
+         ========================================================================= */
+      async function fetchChat() {
+        if (!state.entered) return;
+        try {
+          const res = await fetch("/api/chat");
+          if (!res.ok) return;
+          const data = await res.json();
+          if (Array.isArray(data.messages)) {
+            renderMessages(data.messages);
+          }
+        } catch (err) {
+          console.warn("Erro ao buscar chat:", err);
+        }
+      }
+
+      function isChatNearBottom() {
+        const el = dom.chatMessages;
+        return el.scrollHeight - el.scrollTop - el.clientHeight < 90;
+      }
+
+      function scrollToBottomChat(force = false) {
+        if (force || isChatNearBottom()) {
+          dom.chatMessages.scrollTop = dom.chatMessages.scrollHeight;
+          dom.newMsgPill.classList.remove("visible");
+        } else {
+          dom.newMsgPill.classList.add("visible");
+        }
+      }
+
+      dom.newMsgPill.addEventListener("click", () => scrollToBottomChat(true));
+
+      function renderMessages(messages) {
+        const previousLastId = state.lastMessageId;
+        const newestMsg = messages[messages.length - 1];
+
+        if (newestMsg && newestMsg.id === previousLastId) return;
+
+        const wasNearBottom = isChatNearBottom();
+
+        // Contagem de mensagens não lidas se estiver na sala de call
+        if (previousLastId && newestMsg && state.activeView !== "text") {
+          const idx = messages.findIndex(m => m.id === previousLastId);
+          const diff = idx >= 0 ? (messages.length - 1 - idx) : 1;
+          state.unreadCount += diff;
+          dom.unreadBadge.textContent = state.unreadCount;
+          dom.unreadBadge.style.display = "inline-block";
+        }
+
+        const welcomeHTML = `
+          <div class="chat-welcome">
+            <h3>Bem-vindo ao Chat do PURPLE CINE</h3>
+            <p>As mensagens são sincronizadas entre todos os amigos conectados neste servidor.</p>
+          </div>
+        `;
+        dom.chatMessages.innerHTML = welcomeHTML;
+
+        for (const msg of messages) {
+          const isOwn = msg.userId === state.userId;
+          const row = document.createElement("div");
+          row.className = "msg-item" + (isOwn ? " own" : "");
+
+          const av = document.createElement("div");
+          av.className = "avatar";
+          av.textContent = getInitials(msg.username);
+
+          const body = document.createElement("div");
+          body.className = "msg-body";
+
+          const header = document.createElement("div");
+          header.className = "msg-header";
+
+          const author = document.createElement("span");
+          author.className = "msg-author";
+          author.textContent = msg.username;
+
+          const time = document.createElement("span");
+          time.className = "msg-time";
+          time.textContent = formatTime(msg.timestamp);
+
+          header.appendChild(author);
+          header.appendChild(time);
+
+          const textDiv = document.createElement("div");
+          textDiv.className = "msg-text";
+          // textContent previne qualquer injeção HTML/XSS
+          textDiv.textContent = msg.text;
+
+          body.appendChild(header);
+          body.appendChild(textDiv);
+          row.appendChild(av);
+          row.appendChild(body);
+          dom.chatMessages.appendChild(row);
+        }
+
+        state.messages = messages;
+        state.lastMessageId = newestMsg ? newestMsg.id : null;
+        scrollToBottomChat(wasNearBottom);
+      }
+
+      async function sendChatMessage() {
+        const text = dom.chatInput.value.trim();
+        if (!text) return;
+        dom.chatInput.value = "";
+        dom.chatInput.style.height = "44px";
+
+        try {
+          const res = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              userId: state.userId,
+              username: state.username,
+              text
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data.messages)) {
+              renderMessages(data.messages);
+              scrollToBottomChat(true);
+            }
+          } else {
+            showToast("Não foi possível enviar a mensagem.", "error");
+          }
+        } catch {
+          showToast("Erro de rede ao enviar mensagem.", "error");
+        }
+      }
+
+      dom.chatForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        sendChatMessage();
+      });
+
+      dom.chatInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          sendChatMessage();
+        }
+      });
+
+      dom.chatInput.addEventListener("input", () => {
+        dom.chatInput.style.height = "44px";
+        dom.chatInput.style.height = Math.min(dom.chatInput.scrollHeight, 120) + "px";
+      });
+
+      /* =========================================================================
+         7. CHAMADA DE VOZ EM GRUPO (MESH WEBRTC) & DETECÇÃO DE FALA
+         ========================================================================= */
+      async function joinCall() {
+        if (state.inCall) return;
+        ensureAudioContext();
+
+        try {
+          state.localMicStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true
+            },
+            video: false
+          });
+        } catch (err) {
+          console.warn("Sem acesso ao microfone, entrando como ouvinte:", err);
+          showToast("Microfone indisponível. Você entrou na call apenas como ouvinte.", "info");
+          state.localMicStream = null;
+          state.isMuted = true;
+        }
+
+        state.inCall = true;
+        updateCallButtonsUI();
+        startLocalVoiceActivityDetection();
+        await sendPresence("heartbeat");
+        showToast("Você entrou na sala de chamada.", "success");
+      }
+
+      function leaveCall() {
+        if (!state.inCall) return;
+
+        if (state.isSharingScreen) {
+          stopScreenShare(false);
+        }
+
+        if (state.localAnalyserInterval) {
+          clearInterval(state.localAnalyserInterval);
+          state.localAnalyserInterval = null;
+        }
+
+        if (state.localMicStream) {
+          state.localMicStream.getTracks().forEach(t => t.stop());
+          state.localMicStream = null;
+        }
+
+        // Fecha todas as conexões P2P ativas
+        for (const [peerId] of state.peers) {
+          closePeerConnection(peerId);
+        }
+
+        state.inCall = false;
+        state.isSpeaking = false;
+        state.isMuted = false;
+
+        resetRemoteScreenStage();
+        updateCallButtonsUI();
+        sendPresence("heartbeat");
+        showToast("Você saiu da chamada.", "info");
+      }
+
+      function toggleMicrophone() {
+        if (!state.inCall) return;
+        if (!state.localMicStream) {
+          showToast("Nenhum microfone detectado neste dispositivo.", "error");
+          return;
+        }
+        state.isMuted = !state.isMuted;
+        state.localMicStream.getAudioTracks().forEach(track => {
+          track.enabled = !state.isMuted;
+        });
+        if (state.isMuted) state.isSpeaking = false;
+        updateCallButtonsUI();
+        sendPresence("heartbeat");
+      }
+
+      function updateCallButtonsUI() {
+        dom.btnJoinCall.style.display = state.inCall ? "none" : "inline-flex";
+        dom.btnToggleMic.style.display = state.inCall ? "inline-flex" : "none";
+        dom.btnLeaveCall.style.display = state.inCall ? "inline-flex" : "none";
+        dom.voiceStatusBox.classList.toggle("visible", state.inCall);
+
+        if (state.inCall) {
+          dom.btnShareScreen.style.display = state.isSharingScreen ? "none" : "inline-flex";
+          dom.btnStopScreen.style.display = state.isSharingScreen ? "inline-flex" : "none";
+        } else {
+          dom.btnShareScreen.style.display = "none";
+          dom.btnStopScreen.style.display = "none";
+        }
+
+        dom.btnToggleMic.textContent = state.isMuted ? "Microfone Mutado" : "Microfone Ativo";
+        dom.btnToggleMic.classList.toggle("btn-danger", state.isMuted);
+        dom.btnToggleMic.classList.toggle("btn-secondary", !state.isMuted);
+        dom.miniMuteBtn.classList.toggle("active-danger", state.isMuted);
+      }
+
+      dom.btnJoinCall.addEventListener("click", joinCall);
+      dom.btnLeaveCall.addEventListener("click", leaveCall);
+      dom.miniLeaveCallBtn.addEventListener("click", leaveCall);
+      dom.btnToggleMic.addEventListener("click", toggleMicrophone);
+      dom.miniMuteBtn.addEventListener("click", toggleMicrophone);
+
+      function startLocalVoiceActivityDetection() {
+        if (!state.localMicStream) return;
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+
+        try {
+          const source = ctx.createMediaStreamSource(state.localMicStream);
+          const analyser = ctx.createAnalyser();
+          analyser.fftSize = 256;
+          source.connect(analyser);
+          const dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+          state.localAnalyserInterval = setInterval(() => {
+            if (!state.inCall || state.isMuted) {
+              if (state.isSpeaking) {
+                state.isSpeaking = false;
+                dom.myAvatar.classList.remove("speaking");
+              }
+              return;
+            }
+            analyser.getByteFrequencyData(dataArray);
+            let sum = 0;
+            for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
+            const avg = sum / dataArray.length;
+            const speakingNow = avg > 18;
+
+            if (speakingNow !== state.isSpeaking) {
+              state.isSpeaking = speakingNow;
+              dom.myAvatar.classList.toggle("speaking", speakingNow);
+            }
+          }, 180);
+        } catch (err) {
+          console.warn("Analyser de áudio indisponível:", err);
+        }
+      }
+
+      /* =========================================================================
+         8. CONTROLE INDIVIDUAL DE VOLUME (WEB AUDIO API GAINNODE)
+         ========================================================================= */
+      function setupRemoteAudioGain(peerEntry, stream) {
+        const ctx = ensureAudioContext();
+        const savedVol = state.volumes[peerEntry.peerId] ?? 100;
+
+        // Elemento de áudio oculto necessário no Chrome para acionar o fluxo WebRTC remoto
+        if (!peerEntry.audioEl) {
+          const audioEl = document.createElement("audio");
+          audioEl.autoplay = true;
+          audioEl.playsInline = true;
+          peerEntry.audioEl = audioEl;
+        }
+        peerEntry.audioEl.srcObject = stream;
+
+        if (ctx) {
+          try {
+            // Muta a saída direta da tag <audio> e roteia via GainNode para controle preciso (0% a 100%)
+            peerEntry.audioEl.muted = true;
+            if (peerEntry.sourceNode) peerEntry.sourceNode.disconnect();
+
+            const source = ctx.createMediaStreamSource(stream);
+            const gainNode = ctx.createGain();
+            gainNode.gain.value = savedVol / 100;
+            source.connect(gainNode);
+            gainNode.connect(ctx.destination);
+
+            peerEntry.sourceNode = source;
+            peerEntry.gainNode = gainNode;
+            return;
+          } catch (e) {
+            console.warn("Fallback para volume nativo HTMLAudioElement:", e);
+          }
+        }
+
+        peerEntry.audioEl.muted = false;
+        peerEntry.audioEl.volume = savedVol / 100;
+      }
+
+      function setParticipantVolume(peerId, percent) {
+        const clamped = Math.max(0, Math.min(100, Number(percent)));
+        state.volumes[peerId] = clamped;
+        saveJSON(STORAGE_KEYS.VOLUMES, state.volumes);
+
+        const peerEntry = state.peers.get(peerId);
+        if (peerEntry) {
+          if (peerEntry.gainNode) {
+            peerEntry.gainNode.gain.value = clamped / 100;
+          } else if (peerEntry.audioEl) {
+            peerEntry.audioEl.volume = clamped / 100;
+          }
+        }
+      }
+
+      // Controle individual do áudio da transmissão de tela
+      dom.screenVolumeSlider.addEventListener("input", (e) => {
+        const val = Number(e.target.value);
+        dom.screenVolumePct.textContent = `${val}%`;
+        state.volumes.screen = val;
+        saveJSON(STORAGE_KEYS.VOLUMES, state.volumes);
+        dom.screenVideo.volume = val / 100;
+        dom.screenVideo.muted = val === 0;
+      });
+
+      function renderCallParticipants(users) {
+        const callUsers = users.filter(u => u.inCall);
+        dom.callCountLabel.textContent = callUsers.length;
+        dom.participantsGrid.innerHTML = "";
+
+        if (callUsers.length === 0) {
+          dom.participantsGrid.innerHTML = `<div style="color:var(--text-muted); font-size:0.86rem;">Nenhum participante na chamada de voz no momento.</div>`;
+          return;
+        }
+
+        for (const u of callUsers) {
+          const isMe = u.userId === state.userId;
+          const card = document.createElement("div");
+          card.className = "participant-card" + (u.isSpeaking ? " speaking" : "");
+
+          const top = document.createElement("div");
+          top.className = "participant-top";
+
+          const userBox = document.createElement("div");
+          userBox.className = "participant-user";
+
+          const av = document.createElement("div");
+          av.className = "avatar" + (u.isSpeaking ? " speaking" : "");
+          av.textContent = getInitials(u.username);
+
+          const meta = document.createElement("div");
+          meta.style.minWidth = "0";
+
+          const nameDiv = document.createElement("div");
+          nameDiv.className = "participant-name";
+          nameDiv.textContent = isMe ? `${u.username} (Você)` : u.username;
+
+          const subDiv = document.createElement("div");
+          subDiv.className = "participant-sub";
+          if (u.isSharingScreen) {
+            subDiv.textContent = "Transmitindo tela ao vivo";
+            subDiv.style.color = "#FF8589";
+          } else if (u.isMuted) {
+            subDiv.textContent = "Microfone mutado";
+          } else if (u.isSpeaking) {
+            subDiv.textContent = "Falando...";
+            subDiv.style.color = "#6EE7B7";
+          } else {
+            subDiv.textContent = "Conectado na voz";
+          }
+
+          meta.appendChild(nameDiv);
+          meta.appendChild(subDiv);
+          userBox.appendChild(av);
+          userBox.appendChild(meta);
+          top.appendChild(userBox);
+          card.appendChild(top);
+
+          // Controle individual de volume para cada participante remoto
+          if (!isMe) {
+            const volRow = document.createElement("div");
+            volRow.className = "volume-control-row";
+
+            const icon = document.createElement("span");
+            icon.style.fontSize = "0.85rem";
+            const currentVol = state.volumes[u.userId] ?? 100;
+            icon.textContent = currentVol === 0 ? "🔇" : "🔉";
+
+            const slider = document.createElement("input");
+            slider.type = "range";
+            slider.className = "volume-slider";
+            slider.min = "0";
+            slider.max = "100";
+            slider.value = String(currentVol);
+
+            const pct = document.createElement("span");
+            pct.className = "volume-pct";
+            pct.textContent = `${currentVol}%`;
+
+            slider.addEventListener("input", () => {
+              const v = Number(slider.value);
+              pct.textContent = `${v}%`;
+              icon.textContent = v === 0 ? "🔇" : "🔉";
+              setParticipantVolume(u.userId, v);
+            });
+
+            volRow.appendChild(icon);
+            volRow.appendChild(slider);
+            volRow.appendChild(pct);
+            card.appendChild(volRow);
+          }
+
+          dom.participantsGrid.appendChild(card);
+        }
+      }
+
+      /* =========================================================================
+         9. ARQUITETURA WEBRTC MESH P2P & SINALIZAÇÃO HTTP
+         ========================================================================= */
+      async function sendSignal(to, type, payload) {
+        try {
+          await fetch("/api/signaling", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              from: state.userId,
+              to,
+              type,
+              payload
+            })
+          });
+        } catch (err) {
+          console.warn("Erro ao enviar sinal WebRTC:", err);
+        }
+      }
+
+      function syncMeshPeers(users) {
+        if (!state.inCall) return;
+        const remoteCallUsers = users.filter(u => u.inCall && u.userId !== state.userId);
+        const activeRemoteIds = new Set(remoteCallUsers.map(u => u.userId));
+
+        // Remove conexões de quem saiu da call
+        for (const [peerId] of state.peers) {
+          if (!activeRemoteIds.has(peerId)) {
+            closePeerConnection(peerId);
+          }
+        }
+
+        // Inicia conexão apenas quando meu userId for lexicograficamente menor (evita glare/colisão)
+        for (const remote of remoteCallUsers) {
+          if (!state.peers.has(remote.userId) && state.userId < remote.userId) {
+            createPeerConnection(remote.userId, true);
+          }
+        }
+
+        dom.p2pPeersSummary.textContent = `${state.peers.size} amigo(s) conectado(s) em P2P`;
+      }
+
+      function createPeerConnection(peerId, isInitiator) {
+        if (state.peers.has(peerId)) return state.peers.get(peerId);
+
+        const pc = new RTCPeerConnection(RTC_CONFIG);
+        const peerEntry = {
+          peerId,
+          pc,
+          dataChannel: null,
+          audioEl: null,
+          sourceNode: null,
+          gainNode: null,
+          screenVideoSender: null,
+          makingOffer: false
+        };
+
+        state.peers.set(peerId, peerEntry);
+
+        // Adiciona faixa de áudio do microfone local
+        if (state.localMicStream) {
+          state.localMicStream.getAudioTracks().forEach(track => {
+            pc.addTrack(track, state.localMicStream);
+          });
+        }
+
+        // Se já estiver transmitindo tela, adiciona faixas da tela nesta nova conexão
+        if (state.isSharingScreen && state.localScreenStream) {
+          attachScreenTracksToPeer(peerEntry);
+        }
+
+        // DataChannel para controle individual de qualidade e sincronização
+        if (isInitiator) {
+          const dc = pc.createDataChannel("purple-cine-ctrl", { ordered: true });
+          setupDataChannel(peerEntry, dc);
+        } else {
+          pc.ondatachannel = (event) => {
+            setupDataChannel(peerEntry, event.channel);
+          };
+        }
+
+        pc.onicecandidate = (event) => {
+          if (event.candidate) {
+            sendSignal(peerId, "candidate", event.candidate);
+          }
+        };
+
+        pc.onconnectionstatechange = () => {
+          const st = pc.connectionState;
+          if (st === "failed") {
+            showToast("Falha na conexão P2P com um participante. Tentando reconectar...", "error");
+            closePeerConnection(peerId);
+            if (state.inCall && state.userId < peerId) {
+              setTimeout(() => createPeerConnection(peerId, true), 1500);
+            }
+          }
+        };
+
+        pc.ontrack = (event) => {
+          const track = event.track;
+          const stream = event.streams[0] || new MediaStream([track]);
+
+          if (track.kind === "video") {
+            // Recebendo transmissão de tela remota
+            displayRemoteScreenStream(peerId, stream);
+            track.onended = () => resetRemoteScreenStage();
+          } else if (track.kind === "audio") {
+            // Diferencia áudio de voz vs áudio da transmissão de tela
+            const isScreenAudio = dom.screenVideo.srcObject &&
+              dom.screenVideo.srcObject.id === stream.id;
+
+            if (!isScreenAudio) {
+              setupRemoteAudioGain(peerEntry, stream);
+            }
+          }
+        };
+
+        if (isInitiator) {
+          negotiateWithPeer(peerEntry);
+        }
+
+        return peerEntry;
+      }
+
+      async function negotiateWithPeer(peerEntry) {
+        try {
+          peerEntry.makingOffer = true;
+          const offer = await peerEntry.pc.createOffer();
+          await peerEntry.pc.setLocalDescription(offer);
+          await sendSignal(peerEntry.peerId, "offer", peerEntry.pc.localDescription);
+        } catch (err) {
+          console.warn("Erro ao criar oferta WebRTC:", err);
+        } finally {
+          peerEntry.makingOffer = false;
+        }
+      }
+
+      function closePeerConnection(peerId) {
+        const entry = state.peers.get(peerId);
+        if (!entry) return;
+        try {
+          entry.dataChannel?.close();
+          entry.sourceNode?.disconnect();
+          if (entry.audioEl) {
+            entry.audioEl.srcObject = null;
+          }
+          entry.pc.close();
+        } catch {}
+        state.peers.delete(peerId);
+        dom.p2pPeersSummary.textContent = `${state.peers.size} amigo(s) conectado(s) em P2P`;
+      }
+
+      async function pollSignaling() {
+        if (!state.entered || !state.inCall) return;
+        try {
+          const res = await fetch(`/api/signaling?userId=${encodeURIComponent(state.userId)}`);
+          if (!res.ok) return;
+          const data = await res.json();
+          if (!Array.isArray(data.signals)) return;
+
+          for (const sig of data.signals) {
+            await handleIncomingSignal(sig);
+          }
+        } catch (err) {
+          console.warn("Erro ao consultar sinalização:", err);
+        }
+      }
+
+      async function handleIncomingSignal(sig) {
+        const { from, type, payload } = sig;
+        let peerEntry = state.peers.get(from);
+
+        if (!peerEntry && type === "offer") {
+          peerEntry = createPeerConnection(from, false);
+        }
+        if (!peerEntry) return;
+
+        const pc = peerEntry.pc;
+
+        try {
+          if (type === "offer") {
+            const polite = state.userId > from;
+            const offerCollision = peerEntry.makingOffer || pc.signalingState !== "stable";
+            if (offerCollision && !polite) return;
+
+            await pc.setRemoteDescription(new RTCSessionDescription(payload));
+            const answer = await pc.createAnswer();
+            await pc.setLocalDescription(answer);
+            await sendSignal(from, "answer", pc.localDescription);
+          } else if (type === "answer") {
+            if (pc.signalingState === "have-local-offer") {
+              await pc.setRemoteDescription(new RTCSessionDescription(payload));
+            }
+          } else if (type === "candidate" && payload) {
+            await pc.addIceCandidate(new RTCIceCandidate(payload));
+          }
+        } catch (err) {
+          console.warn("Erro ao processar sinal WebRTC:", type, err);
+        }
+      }
+
+      /* =========================================================================
+         10. TRANSMISSÃO DE TELA E AJUSTES INDIVIDUAIS POR ESPECTADOR
+         ========================================================================= */
+      function setupDataChannel(peerEntry, dc) {
+        peerEntry.dataChannel = dc;
+        dc.onopen = () => {
+          // Envia imediatamente minhas preferências de qualidade ao conectar
+          sendQualityPreferenceToPeer(peerEntry);
+        };
+        dc.onmessage = (event) => {
+          try {
+            const msg = JSON.parse(event.data);
+            if (msg.type === "quality-pref" && state.isSharingScreen) {
+              applyViewerQualityParameters(peerEntry, msg.prefs);
+            }
+          } catch {}
+        };
+      }
+
+      function sendQualityPreferenceToPeer(peerEntry) {
+        if (peerEntry && peerEntry.dataChannel && peerEntry.dataChannel.readyState === "open") {
+          peerEntry.dataChannel.send(JSON.stringify({
+            type: "quality-pref",
+            prefs: state.streamPrefs
+          }));
+        }
+      }
+
+      function broadcastMyQualityPreferences() {
+        for (const [, peerEntry] of state.peers) {
+          sendQualityPreferenceToPeer(peerEntry);
+        }
+      }
+
+      // Aplica resolução, FPS e bitrate individualmente no RTCRtpSender daquele espectador
+      async function applyViewerQualityParameters(peerEntry, prefs) {
+        const sender = peerEntry.screenVideoSender;
+        if (!sender) return;
+
+        try {
+          const params = sender.getParameters();
+          if (!params.encodings || params.encodings.length === 0) {
+            params.encodings = [{}];
+          }
+
+          const targetBitrate = Number(prefs.bitrate) || 5000000;
+          const targetFps = Number(prefs.fps) || 60;
+          const scaleDown = prefs.resolution === "720p" ? 1.5 : 1.0;
+
+          params.encodings[0].maxBitrate = targetBitrate;
+          params.encodings[0].maxFramerate = targetFps;
+          params.encodings[0].scaleResolutionDownBy = scaleDown;
+          params.degradationPreference = "maintain-framerate";
+
+          await sender.setParameters(params);
+        } catch (err) {
+          console.warn("Navegador limitou ajuste parcial de RTCRtpSender:", err);
+        }
+      }
+
+      [dom.prefResolution, dom.prefFps, dom.prefBitrate].forEach(sel => {
+        sel.addEventListener("change", () => {
+          state.streamPrefs = {
+            resolution: dom.prefResolution.value,
+            fps: dom.prefFps.value,
+            bitrate: dom.prefBitrate.value
+          };
+          saveJSON(STORAGE_KEYS.STREAM_PREFS, state.streamPrefs);
+          broadcastMyQualityPreferences();
+          showToast(`Preferência ajustada: ${state.streamPrefs.resolution} @ ${state.streamPrefs.fps} FPS`, "info");
+        });
+      });
+
+      function attachScreenTracksToPeer(peerEntry) {
+        if (!state.localScreenStream) return;
+        const videoTrack = state.localScreenStream.getVideoTracks()[0];
+        const audioTrack = state.localScreenStream.getAudioTracks()[0];
+
+        if (videoTrack) {
+          if ("contentHint" in videoTrack) videoTrack.contentHint = "motion";
+          peerEntry.screenVideoSender = peerEntry.pc.addTrack(videoTrack, state.localScreenStream);
+        }
+        if (audioTrack) {
+          peerEntry.pc.addTrack(audioTrack, state.localScreenStream);
+        }
+      }
+
+      async function startScreenShare() {
+        if (!state.inCall) {
+          showToast("Entre na sala de call antes de transmitir a tela.", "error");
+          return;
+        }
+
+        const activeSharer = state.users.find(u => u.isSharingScreen && u.userId !== state.userId);
+        if (activeSharer) {
+          showToast(`${activeSharer.username} já está transmitindo a tela no momento.`, "error");
+          return;
+        }
+
+        try {
+          const stream = await navigator.mediaDevices.getDisplayMedia({
+            video: {
+              width: { ideal: 1920, max: 1920 },
+              height: { ideal: 1080, max: 1080 },
+              frameRate: { ideal: 60, max: 60 }
+            },
+            audio: true
+          });
+
+          state.localScreenStream = stream;
+          state.isSharingScreen = true;
+
+          // Detecta encerramento pelo botão nativo do navegador
+          const videoTrack = stream.getVideoTracks()[0];
+          videoTrack.onended = () => {
+            stopScreenShare(true);
+          };
+
+          // Pré-visualização local mutada para o transmissor
+          dom.screenVideo.srcObject = stream;
+          dom.screenVideo.muted = true;
+          dom.screenVideo.classList.add("active");
+          dom.screenPlaceholder.style.display = "none";
+          dom.screenStage.classList.add("has-stream");
+          dom.stageLiveBadge.style.display = "inline-block";
+          dom.sharerLabel.textContent = `Você está transmitindo sua tela`;
+          dom.viewerQualityControls.style.display = "flex";
+          dom.screenVolumeSlider.parentElement.style.display = "none";
+
+          // Adiciona faixas a todos os amigos na call e renegocia SDP
+          for (const [, peerEntry] of state.peers) {
+            attachScreenTracksToPeer(peerEntry);
+            await negotiateWithPeer(peerEntry);
+          }
+
+          updateCallButtonsUI();
+          await sendPresence("heartbeat");
+          showToast("Transmissão de tela iniciada!", "success");
+        } catch (err) {
+          if (err.name !== "NotAllowedError") {
+            showToast("Não foi possível iniciar o compartilhamento de tela.", "error");
+          }
+        }
+      }
+
+      async function stopScreenShare(notify = true) {
+        if (!state.isSharingScreen) return;
+
+        if (state.localScreenStream) {
+          state.localScreenStream.getTracks().forEach(t => t.stop());
+          state.localScreenStream = null;
+        }
+
+        for (const [, peerEntry] of state.peers) {
+          if (peerEntry.screenVideoSender) {
+            try {
+              peerEntry.pc.removeTrack(peerEntry.screenVideoSender);
+            } catch {}
+            peerEntry.screenVideoSender = null;
+            await negotiateWithPeer(peerEntry);
+          }
+        }
+
+        state.isSharingScreen = false;
+        resetRemoteScreenStage();
+        updateCallButtonsUI();
+        await sendPresence("heartbeat");
+        if (notify) showToast("Transmissão de tela encerrada.", "info");
+      }
+
+      function displayRemoteScreenStream(peerId, stream) {
+        const sharer = state.users.find(u => u.userId === peerId);
+        const sharerName = sharer ? sharer.username : "Amigo";
+
+        dom.screenVideo.srcObject = stream;
+        const vol = state.volumes.screen ?? 100;
+        dom.screenVideo.volume = vol / 100;
+        dom.screenVideo.muted = vol === 0;
+        dom.screenVideo.classList.add("active");
+        dom.screenPlaceholder.style.display = "none";
+        dom.screenStage.classList.add("has-stream");
+        dom.stageLiveBadge.style.display = "inline-block";
+        dom.sharerLabel.textContent = `Tela de ${sharerName}`;
+        dom.viewerQualityControls.style.display = "flex";
+        dom.screenVolumeSlider.parentElement.style.display = "flex";
+
+        broadcastMyQualityPreferences();
+      }
+
+      function resetRemoteScreenStage() {
+        if (state.isSharingScreen) return;
+        dom.screenVideo.srcObject = null;
+        dom.screenVideo.classList.remove("active");
+        dom.screenPlaceholder.style.display = "block";
+        dom.screenStage.classList.remove("has-stream");
+        dom.stageLiveBadge.style.display = "none";
+        dom.sharerLabel.textContent = "Nenhuma tela sendo transmitida no momento";
+        dom.viewerQualityControls.style.display = "none";
+      }
+
+      function updateScreenStageHeader(users) {
+        const sharer = users.find(u => u.isSharingScreen);
+        dom.sidebarLiveBadge.style.display = sharer ? "inline-block" : "none";
+        if (!sharer && !state.isSharingScreen && dom.screenVideo.srcObject) {
+          resetRemoteScreenStage();
+        }
+      }
+
+      dom.btnShareScreen.addEventListener("click", startScreenShare);
+      dom.btnStopScreen.addEventListener("click", () => stopScreenShare(true));
+
+      dom.btnFullscreen.addEventListener("click", () => {
+        if (!document.fullscreenElement) {
+          dom.screenStage.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      });
+
+      /* =========================================================================
+         11. BAIXA LATÊNCIA, RECUPERAÇÃO ADAPTATIVA & TELEMETRIA WEBRTC
+         ========================================================================= */
+      function runAdaptiveLatencyGuard() {
+        const video = dom.screenVideo;
+        if (!video || !video.srcObject || state.isSharingScreen) return;
+
+        // Verifica se há buffer acumulado na reprodução ao vivo e ajusta suavemente
+        if (video.buffered && video.buffered.length > 0) {
+          const end = video.buffered.end(video.buffered.length - 1);
+          const lag = end - video.currentTime;
+
+          if (lag > 1.2) {
+            // Salto limpo para o ponto mais recente caso o atraso ultrapasse 1.2s
+            video.currentTime = Math.max(0, end - 0.12);
+            video.playbackRate = 1.0;
+          } else if (lag > 0.35) {
+            // Aceleração imperceptível de 6% para alcançar o fluxo ao vivo sem engasgos
+            video.playbackRate = 1.06;
+          } else {
+            video.playbackRate = 1.0;
+          }
+        }
+      }
+
+      async function collectWebRTCStats() {
+        if (!state.inCall || state.peers.size === 0) {
+          dom.statState.textContent = state.inCall ? "Aguardando pares" : "Desconectado";
+          dom.statRtt.textContent = "--";
+          dom.statFps.textContent = "--";
+          dom.statBitrate.textContent = "--";
+          dom.statLoss.textContent = "--";
+          dom.statQuality.textContent = "--";
+          return;
+        }
+
+        // Prioriza estatísticas do transmissor de tela ativo, ou do primeiro par conectado
+        const sharer = state.users.find(u => u.isSharingScreen && u.userId !== state.userId);
+        const targetPeer = (sharer && state.peers.get(sharer.userId)) || state.peers.values().next().value;
+        if (!targetPeer) return;
+
+        try {
+          const stats = await targetPeer.pc.getStats();
+          let rttMs = null;
+          let fps = null;
+          let packetsLost = 0;
+          let packetsReceived = 0;
+          let bytesReceived = 0;
+
+          stats.forEach(report => {
+            if (report.type === "candidate-pair" && report.state === "succeeded" && report.currentRoundTripTime != null) {
+              rttMs = Math.round(report.currentRoundTripTime * 1000);
+            }
+            if (report.type === "inbound-rtp" && report.kind === "video") {
+              if (report.framesPerSecond != null) fps = Math.round(report.framesPerSecond);
+              bytesReceived += report.bytesReceived || 0;
+              packetsLost += report.packetsLost || 0;
+              packetsReceived += report.packetsReceived || 0;
+            } else if (report.type === "inbound-rtp" && report.kind === "audio" && bytesReceived === 0) {
+              bytesReceived += report.bytesReceived || 0;
+              packetsLost += report.packetsLost || 0;
+              packetsReceived += report.packetsReceived || 0;
+            }
+          });
+
+          const now = performance.now();
+          let kbps = 0;
+          if (state.prevStats.timestamp > 0 && bytesReceived >= state.prevStats.bytesReceived) {
+            const dt = (now - state.prevStats.timestamp) / 1000;
+            if (dt > 0) {
+              kbps = Math.round(((bytesReceived - state.prevStats.bytesReceived) * 8) / dt / 1000);
+            }
+          }
+          state.prevStats = { bytesReceived, timestamp: now };
+
+          const totalPackets = packetsReceived + packetsLost;
+          const lossPct = totalPackets > 0 ? ((packetsLost / totalPackets) * 100).toFixed(1) : "0.0";
+
+          dom.statState.textContent = targetPeer.pc.connectionState === "connected" ? "Conectado P2P" : targetPeer.pc.connectionState;
+          dom.statRtt.textContent = rttMs !== null ? `${rttMs} ms` : "Medindo...";
+          dom.statFps.textContent = fps !== null ? `${fps} FPS` : "Áudio apenas";
+          dom.statBitrate.textContent = kbps > 1000 ? `${(kbps / 1000).toFixed(2)} Mbps` : `${kbps} kbps`;
+          dom.statLoss.textContent = `${lossPct}%`;
+
+          let qualityText = "Excelente";
+          let qualityColor = "#6EE7B7";
+          if ((rttMs !== null && rttMs > 180) || Number(lossPct) > 4) {
+            qualityText = "Instável";
+            qualityColor = "#FF8589";
+          } else if ((rttMs !== null && rttMs > 90) || Number(lossPct) > 1.5) {
+            qualityText = "Boa";
+            qualityColor = "#F5A623";
+          }
+
+          dom.statQuality.textContent = qualityText;
+          dom.statQuality.style.color = qualityColor;
+        } catch (err) {
+          console.warn("Erro ao ler métricas WebRTC:", err);
+        }
+      }
+
+      /* =========================================================================
+         12. GERENCIAMENTO DE LOOPS DE SINCRONIZAÇÃO
+         ========================================================================= */
+      function startBackgroundLoops() {
+        stopBackgroundLoops();
+        state.timers.presence = setInterval(() => sendPresence("heartbeat"), 4000);
+        state.timers.chat = setInterval(fetchChat, 2500);
+        state.timers.signaling = setInterval(pollSignaling, 1200);
+        state.timers.stats = setInterval(collectWebRTCStats, 2000);
+        state.timers.latencyGuard = setInterval(runAdaptiveLatencyGuard, 1000);
+      }
+
+      function stopBackgroundLoops() {
+        Object.values(state.timers).forEach(id => {
+          if (id) clearInterval(id);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

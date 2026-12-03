@@ -1,0 +1,8 @@
+{
+  "name": "purple-cine",
+  "version": "1.0.0",
+  "description": "Servidor privado minimalista com chat, voz P2P e compartilhamento de tela em tempo real.",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}
